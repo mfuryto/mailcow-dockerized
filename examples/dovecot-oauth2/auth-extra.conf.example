@@ -1,0 +1,20 @@
+# Set OAUTH_CLIENT_IDS to one or more public mail client IDs, separated by commas without spaces.
+# Example: OAUTH_CLIENT_IDS=abc123,def456,789abc. Never include client secrets.
+# OAUTH_CLIENT_ID is supported only when OAUTH_CLIENT_IDS is unset.
+# Request the "profile" scope and use "email" as the identity field.
+auth_mechanisms = $auth_mechanisms xoauth2 oauthbearer
+ssl_client_ca_file = /etc/ssl/certs/ca-certificates.crt
+import_environment = $import_environment MARIADB_TLS_DISABLE_PEER_VERIFICATION MAILCOW_HOSTNAME OAUTH_CLIENT_IDS=REPLACE_WITH_CLIENT_IDS
+# Default: https://<MAILCOW_HOSTNAME>/oauth/profile. For a different internal URL:
+# import_environment = $import_environment OAUTH_PROFILE_URL=https://mail.example.org:8443/oauth/profile
+
+# Handle bearer tokens before the default password passdb.
+# Use a separate cache key for each authentication session.
+passdb {
+  driver = lua
+  mechanisms = xoauth2 oauthbearer
+  args = file=/etc/dovecot/auth/oauth-verify.lua blocking=yes cache_key=%s:%u:%w:%{session}
+  result_success = return-ok
+  result_failure = return-fail
+  result_internalfail = return-fail
+}
