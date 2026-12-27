@@ -21,10 +21,25 @@ if (!$oauth2_server->validateAuthorizeRequest($request, $response)) {
   exit;
 }
 
-$client_id = $request->query('client_id', $request->request('client_id'));
+if (empty($_SESSION['mailcow_cc_username'])) {
+  header('Location: /?oauth');
+  exit;
+}
+
+// A mailbox or its domain may have been disabled since sign-in.
+$stmt = $pdo->prepare("SELECT 1 FROM `mailbox` m
+  JOIN `domain` d ON d.domain = m.domain
+  WHERE m.username = :username AND m.active = 1 AND d.active = 1");
+$stmt->execute([':username' => $_SESSION['mailcow_cc_username']]);
+if (!$stmt->fetchColumn()) {
+  http_response_code(403);
+  exit;
+}
+
+$client_id = $oauth2_server->getAuthorizeController()->getClientId();
 $trusted_client = oauth2trusted($client_id);
 
-if ($trusted_client == 0 && !isset($_POST['authorized'])) {
+if (!$trusted_client && !isset($_POST['authorized'])) {
   require_once $_SERVER['DOCUMENT_ROOT'] . '/inc/header.inc.php';
 
   $template = 'oauth/authorize.twig';
@@ -34,13 +49,8 @@ if ($trusted_client == 0 && !isset($_POST['authorized'])) {
   exit;
 }
 
-if (empty($_SESSION['mailcow_cc_username'])) {
-  header('Location: /?oauth');
-  exit;
-}
-
 // print the authorization code if the user has authorized your client
-$is_authorized = ($trusted_client == 1 || ($_POST['authorized'] ?? '') == '1');
+$is_authorized = ($trusted_client || ($_POST['authorized'] ?? '') === '1');
 $oauth2_server->handleAuthorizeRequest($request, $response, $is_authorized, $_SESSION['mailcow_cc_username']);
 if ($is_authorized) {
   unset($_SESSION['oauth2_request']);

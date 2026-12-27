@@ -249,11 +249,10 @@ function oauth2($_action, $_type, $_data = null) {
   }
 }
 
-function oauth2trusted($_client_id) {
+function oauth2trusted($_client_id): bool {
   global $pdo;
   $stmt = $pdo->prepare("SELECT `trusted` FROM `oauth_clients`
     WHERE `client_id` = :client_id");
   $stmt->execute(array(':client_id' => $_client_id));
-  $oauth_client_details = $stmt->fetch(PDO::FETCH_ASSOC);
-  return $oauth_client_details['trusted'] ?? 0;
+  return in_array($stmt->fetchColumn(), [1, '1'], true);
 }
