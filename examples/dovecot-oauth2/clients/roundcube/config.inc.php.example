@@ -1,0 +1,32 @@
+<?php
+// Merge these settings into Roundcube's config.inc.php.
+// Replace mail.example.org with the hostname on the mailcow TLS certificate.
+$config['imap_host'] = 'tls://dovecot-mailcow:143';
+$config['imap_auth_type'] = 'XOAUTH2';
+$config['smtp_host'] = 'tls://postfix-mailcow:587';
+$config['smtp_auth_type'] = 'XOAUTH2';
+$config['smtp_user'] = '%u';
+$config['smtp_pass'] = '%p';
+
+// Connect via Docker DNS and verify the certificate against its public name.
+$config['smtp_timeout'] = 30;
+$config['imap_conn_options'] = [
+    'ssl' => [
+        'peer_name' => 'mail.example.org',
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'allow_self_signed' => false,
+    ],
+];
+$config['smtp_conn_options'] = $config['imap_conn_options'];
+
+$config['oauth_provider'] = 'generic';
+$config['oauth_provider_name'] = 'mailcow';
+$config['oauth_client_id'] = 'REPLACE_WITH_CLIENT_ID';
+$config['oauth_client_secret'] = 'REPLACE_WITH_CLIENT_SECRET';
+$config['oauth_auth_uri'] = 'https://mail.example.org/oauth/authorize';
+$config['oauth_token_uri'] = 'https://mail.example.org/oauth/token';
+$config['oauth_identity_uri'] = 'https://mail.example.org/oauth/profile';
+$config['oauth_scope'] = 'profile';
+$config['oauth_identity_fields'] = ['email'];
+$config['oauth_login_redirect'] = true;

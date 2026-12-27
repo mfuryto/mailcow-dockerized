@@ -45,3 +45,7 @@ account and confirm that an unlisted client is rejected.
 
 To disable the example, rename `auth-extra.conf` to `auth-extra.conf.disabled`
 and restart Dovecot. The optional include can stay in place.
+
+## Mail client examples
+
+- [Roundcube with XOAUTH2 for IMAP and SMTP](clients/roundcube/)
