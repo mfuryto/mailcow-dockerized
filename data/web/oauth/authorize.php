@@ -7,6 +7,12 @@ if (!isset($_SESSION['mailcow_cc_role'])) {
   exit;
 }
 
+protect_route(['user']);
+if (isset($_SESSION['dual-login'])) {
+  http_response_code(403);
+  exit;
+}
+
 $request = OAuth2\Request::createFromGlobals();
 $response = new OAuth2\Response();
 
