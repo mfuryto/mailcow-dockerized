@@ -18,7 +18,7 @@ function oauth2($_action, $_type, $_data = null) {
           $client_id = bin2hex(random_bytes(6));
           $client_secret = bin2hex(random_bytes(12));
           $redirect_uri = $_data['redirect_uri'];
-          $trusted = $_data['trusted'] ?? 0;
+          $trusted = in_array($_data['trusted'] ?? null, [1, '1'], true) ? 1 : 0;
           $scope = 'profile';
           // For future use
           // $grant_type = isset($_data['grant_type']) ? $_data['grant_type'] : 'authorization_code';
@@ -76,7 +76,7 @@ function oauth2($_action, $_type, $_data = null) {
             $is_now = oauth2('details', 'client', $id);
             if (!empty($is_now)) {
               $redirect_uri = (!empty($_data['redirect_uri'])) ? $_data['redirect_uri'] : $is_now['redirect_uri'];
-              $trusted = $_data['trusted'] ?? 0;
+              $trusted = in_array($_data['trusted'] ?? null, [1, '1'], true) ? 1 : 0;
             }
             else {
               $_SESSION['return'][] = array(
@@ -238,17 +238,6 @@ function oauth2($_action, $_type, $_data = null) {
           $stmt = $pdo->prepare("SELECT * FROM `oauth_clients`
             WHERE `id` = :id");
           $stmt->execute(array(':id' => $_data));
-          $oauth_client_details = $stmt->fetch(PDO::FETCH_ASSOC);
-          return $oauth_client_details;
-        break;
-      }
-    break;
-    case 'details_by_client_id':
-      switch ($_type) {
-        case 'client':
-          $stmt = $pdo->prepare("SELECT * FROM `oauth_clients`
-            WHERE `client_id` = :client_id");
-          $stmt->execute(array(':client_id' => $_data));
           $oauth_client_details = $stmt->fetch(PDO::FETCH_ASSOC);
           return $oauth_client_details;
         break;
