@@ -76,7 +76,10 @@ function oauth2($_action, $_type, $_data = null) {
             $is_now = oauth2('details', 'client', $id);
             if (!empty($is_now)) {
               $redirect_uri = (!empty($_data['redirect_uri'])) ? $_data['redirect_uri'] : $is_now['redirect_uri'];
-              $trusted = in_array($_data['trusted'] ?? null, [1, '1'], true) ? 1 : 0;
+              // Keep trust on partial updates only when the callback stays the same.
+              $trusted = array_key_exists('trusted', $_data)
+                ? (int)in_array($_data['trusted'], [1, '1'], true)
+                : (int)($redirect_uri === $is_now['redirect_uri'] && $is_now['trusted'] == 1);
             }
             else {
               $_SESSION['return'][] = array(

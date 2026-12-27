@@ -1,4 +1,7 @@
 $(document).ready(function() {
+  $("form[data-id='oauth2client'] input[name='redirect_uri']").on('input', function() {
+    $(this.form).find("input[name='trusted']").prop('checked', false);
+  });
   $(".arrow-toggle").on('click', function(e) { e.preventDefault(); $(this).find('.arrow').toggleClass("animation"); });
   $("#pushover_delete").click(function() { return confirm(lang.delete_ays); });
   $(".goto_checkbox").click(function( event ) {
